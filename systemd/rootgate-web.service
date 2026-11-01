@@ -1,0 +1,29 @@
+[Unit]
+Description=rootgate approval web page (approve.sakethgetla.com)
+After=rootgate-broker.service
+Requires=rootgate-broker.service
+
+[Service]
+Type=simple
+User=rootgate
+Group=rootgate
+Environment=PORT=844 HOST=127.0.0.1
+ExecStart=/usr/bin/node /opt/rootgate/bin/server.js
+# Port 844 is below 1024, so only root (or this capability) can open it.
+# That stops the agent from squatting on the port while this is down.
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

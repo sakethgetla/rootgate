@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1d2430">
+<title>Root approval</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<style>
+  body { font: 17px/1.4 system-ui, sans-serif; margin: 0; padding: 16px; background: #1d2430; color: #e8ecf1; }
+  h1 { font-size: 20px; margin: 0 0 12px; }
+  .card { background: #2a3342; border-radius: 10px; padding: 14px; margin: 12px 0; }
+  .muted { color: #9aa6b5; font-size: 14px; }
+  .reason { font-size: 18px; margin: 6px 0 10px; white-space: pre-wrap; word-break: break-word; }
+  button { font: inherit; padding: 12px 18px; border: 0; border-radius: 8px; margin: 4px 6px 4px 0; }
+  .approve { background: #c0392b; color: #fff; }
+  .deny { background: #4a5568; color: #fff; }
+  .plain { background: transparent; color: #9aa6b5; text-decoration: underline; padding: 8px 0; }
+  input { font: inherit; padding: 10px; border-radius: 8px; border: 1px solid #4a5568; background: #121821; color: inherit; width: 9em; letter-spacing: 2px; }
+  #msg { min-height: 1.4em; color: #f6c177; }
+  .window { color: #f6c177; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<h1>Root approval</h1>
+<div id="msg" role="status"></div>
+
+<section id="setup" hidden>
+  <div class="card">
+    <p>This phone isn't set up.</p>
+    <p class="muted">Ask for a setup code (<code>sudo rootgate enroll</code>), then enter it here within 5 minutes.</p>
+    <p><label>Setup code<br><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123-456" maxlength="7"></label></p>
+    <p><label>Name for this device<br><input id="label" value="phone" maxlength="40" style="width: 12em; letter-spacing: 0"></label></p>
+    <button id="enroll" class="approve">Set up</button>
+  </div>
+</section>
+
+<section id="main" hidden>
+  <div id="window" class="card window" hidden></div>
+  <div id="list"></div>
+  <p id="empty" class="muted" hidden>No pending requests.</p>
+  <p class="muted">This phone's key: <b id="fp"></b> · <span id="updated"></span></p>
+  <button id="forget" class="plain">Forget this phone's key</button>
+</section>
+
+<script src="app.js"></script>
+</body>
+</html>

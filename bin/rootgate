@@ -1,0 +1,87 @@
+#!/usr/bin/env node
+'use strict';
+// Admin CLI. Root only (admin.sock is 0600 root).
+//   rootgate enroll [label]      print a setup code and wait for the phone
+//   rootgate list                enrolled keys
+//   rootgate revoke <key>        remove a key
+//   rootgate pending             pending requests
+//   rootgate approve|deny <id>   decide from the terminal (fallback, e.g. lost phone)
+//   rootgate end-window          close an open root window now
+//   rootgate status
+const C = require('../lib/common');
+
+const cfg = C.loadConfig();
+const SOCK = C.sockets(cfg);
+const [cmd, arg] = process.argv.slice(2);
+
+if (process.getuid() !== 0 && !cfg.allowNonRoot) {
+  console.error('rootgate: must be run as root (use sudo).');
+  process.exit(1);
+}
+
+function fail(r) { console.error(`Error: ${(r && r.error) || 'no answer from broker'}`); process.exit(1); }
+
+(async () => {
+  switch (cmd) {
+    case 'enroll': {
+      const r = await C.callSocket(SOCK.admin, { op: 'enroll', label: arg }, (m) => {
+        if (m.ok && m.code) {
+          console.log(`\nSetup code: ${m.code}`);
+          console.log(`Enter it on the phone at ${cfg.publicUrl} before ${new Date(m.expiresAt).toLocaleTimeString()}.`);
+          console.log('Waiting for the phone... (Ctrl-C cancels)\n');
+        }
+      });
+      if (!r || !r.ok || !r.keyId) fail(r);
+      console.log(`Phone registered: key ${r.keyId} (${r.label}). Check the phone shows the same key.`);
+      break;
+    }
+    case 'list': {
+      const r = await C.callSocket(SOCK.admin, { op: 'list' });
+      if (!r || !r.ok) fail(r);
+      if (!r.keys.length) console.log('No keys enrolled.');
+      for (const k of r.keys) console.log(`${k.id}  ${k.label.padEnd(16)}  enrolled ${k.enrolledAt}`);
+      break;
+    }
+    case 'revoke': {
+      if (!arg) { console.error('usage: rootgate revoke <key>'); process.exit(1); }
+      const r = await C.callSocket(SOCK.admin, { op: 'revoke', keyId: arg });
+      if (!r || !r.ok) fail(r);
+      console.log(`Key ${arg} revoked.`);
+      break;
+    }
+    case 'pending': {
+      const r = await C.callSocket(SOCK.admin, { op: 'pending' });
+      if (!r || !r.ok) fail(r);
+      if (!r.requests.length) console.log('No pending requests.');
+      for (const q of r.requests) console.log(`${q.id}  ${q.minutes} min  ${JSON.stringify(q.reason)}`);
+      break;
+    }
+    case 'approve':
+    case 'deny': {
+      if (!arg) { console.error(`usage: rootgate ${cmd} <request id>`); process.exit(1); }
+      const r = await C.callSocket(SOCK.admin, { op: 'decide', id: arg, decision: cmd });
+      if (!r || !r.ok) fail(r);
+      console.log(cmd === 'approve' ? `Approved until ${new Date(r.until).toLocaleTimeString()}.` : 'Denied.');
+      break;
+    }
+    case 'end-window': {
+      const r = await C.callSocket(SOCK.admin, { op: 'end-window' });
+      if (!r || !r.ok) fail(r);
+      console.log('Root window closed.');
+      break;
+    }
+    case 'status': {
+      const r = await C.callSocket(SOCK.admin, { op: 'status' });
+      if (!r || !r.ok) fail(r);
+      console.log(`Root window: ${r.windowUntil ? 'open until ' + new Date(r.windowUntil).toLocaleTimeString() : 'closed'}`);
+      console.log(`Pending requests: ${r.pending}. Enrolled keys: ${r.keys}.`);
+      break;
+    }
+    default:
+      console.error('usage: rootgate enroll [label] | list | revoke <key> | pending | approve <id> | deny <id> | end-window | status');
+      process.exit(1);
+  }
+})().catch((e) => {
+  console.error(`Error: cannot reach the rootgate broker (${e.code || e.message}).`);
+  process.exit(1);
+});

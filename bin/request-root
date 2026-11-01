@@ -1,0 +1,39 @@
+#!/usr/bin/env node
+'use strict';
+// Run by the agent to ask for a root window. Blocks until the request is
+// approved, denied or expires.
+//   request-root --reason "install nginx" [--minutes 30]
+//   request-root --status
+// Exit codes: 0 approved, 1 denied, 2 expired, 3 error.
+const C = require('../lib/common');
+
+const args = process.argv.slice(2);
+const opt = (name) => { const i = args.indexOf(name); return i === -1 ? undefined : args[i + 1]; };
+const cfg = C.loadConfig();
+const SOCK = C.sockets(cfg);
+const time = (ms) => new Date(ms).toLocaleTimeString();
+
+(async () => {
+  if (args.includes('--status')) {
+    const r = await C.callSocket(SOCK.request, { op: 'status' });
+    console.log(r && r.active ? `Root window open until ${time(r.until)}.` : 'No root window open.');
+    process.exit(0);
+  }
+  const reason = opt('--reason');
+  if (!reason || args.includes('--help') || args.includes('-h')) {
+    console.error('usage: request-root --reason "why" [--minutes 30]\n       request-root --status');
+    process.exit(3);
+  }
+  const final = await C.callSocket(SOCK.request, { op: 'request', reason, minutes: opt('--minutes') }, (m) => {
+    if (m.status === 'pending') console.log(`Request ${m.id} sent. Waiting for approval on the phone (expires ${time(m.expiresAt)})...`);
+  });
+  switch (final && final.status) {
+    case 'approved': console.log(`Approved. Root (sudo) until ${time(final.until)}.`); process.exit(0);
+    case 'denied': console.log('Denied.'); process.exit(1);
+    case 'expired': console.log('Expired without an answer (treated as denied).'); process.exit(2);
+    default: console.error(`Error: ${(final && final.error) || 'no answer from broker'}`); process.exit(3);
+  }
+})().catch((e) => {
+  console.error(`Error: cannot reach the rootgate broker (${e.code || e.message}).`);
+  process.exit(3);
+});

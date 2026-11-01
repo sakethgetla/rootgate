@@ -1,0 +1,20 @@
+[Unit]
+Description=rootgate broker (grants and revokes agent root windows)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Close any root window left over from before (crash, reboot), even if node fails to start.
+ExecStartPre=/bin/rm -f /etc/sudoers.d/95-rootgate-agent /etc/sudoers.d/.rootgate.tmp
+ExecStart=/usr/bin/node /opt/rootgate/bin/broker.js
+ExecStopPost=/bin/rm -f /etc/sudoers.d/95-rootgate-agent /etc/sudoers.d/.rootgate.tmp
+RuntimeDirectory=rootgate
+RuntimeDirectoryMode=0755
+StateDirectory=rootgate
+StateDirectoryMode=0700
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target
