@@ -1,0 +1,6 @@
+{
+  "test": "node test/run-tests.js",
+  "root": true,
+  "run": { "type": "command", "command": "sudo ./install.sh" },
+  "health": { "url": "http://127.0.0.1:844/", "host": "approve.sakethgetla.com", "expect": [200] }
+}

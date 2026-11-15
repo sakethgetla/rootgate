@@ -7,9 +7,10 @@ model is in ~/projects/thoughts/notes/agent-root-approval-mvp-plan.md.
 `node test/run-tests.js` (no root; grants are dry runs).
 
 ## Deploy
-`sudo ./install.sh`, which needs a root window. Installing restarts the broker, which cancels
-pending requests and **closes the open root window, including the one you are using**: do it
-last, and tell the user.
+Commit, open a root window, then `release deploy rootgate`: it builds from the commit, runs the tests,
+runs `sudo ./install.sh` from the release, and checks the approval page. Installing restarts the
+broker, which cancels pending requests and **closes the open root window, including the one you are
+using**: do it last, and tell the user. `release rollback rootgate` reinstalls the previous release.
 
 ## Don't
 - This is the lock on root. Don't weaken checks, widen what a window grants, or add ways around
