@@ -54,24 +54,6 @@ async function api(path, body) {
   try { return await r.json(); } catch { return { ok: false, error: `HTTP ${r.status}` }; }
 }
 
-// ----- theme: Auto (follows the device), Light or Dark, kept in this browser. Looks only; nothing else reads it. -----
-const THEMES = ['auto', 'light', 'dark'];
-function savedTheme() {
-  try { const t = localStorage.getItem('theme'); return THEMES.includes(t) ? t : 'auto'; } catch { return 'auto'; }
-}
-function applyTheme(t) {
-  if (t === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
-  $('theme').textContent = { auto: 'Auto', light: '☀️ Light', dark: '🌙 Dark' }[t];
-  $('theme-color').content = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-}
-$('theme').onclick = () => {
-  const next = THEMES[(THEMES.indexOf(savedTheme()) + 1) % THEMES.length];
-  try { if (next === 'auto') localStorage.removeItem('theme'); else localStorage.setItem('theme', next); } catch { /* private mode: this page only */ }
-  applyTheme(next);
-};
-applyTheme(savedTheme());
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(savedTheme()));
-
 // ----- UI -----
 let device = null;
 let pollTimer = null;

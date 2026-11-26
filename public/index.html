@@ -3,48 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#1d2430" id="theme-color">
+<meta name="theme-color" content="#000000" id="theme-color">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="kit-tokens.css">
 <title>Root approval</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
 <style>
-  /* Colours. Auto follows the device; the button in the header picks Light or Dark for this browser (app.js sets
-     data-theme on <html>). */
-  :root { --bg: #f3f5f8; --card: #fff; --fg: #1b2330; --muted: #5d6877; --line: #d5dbe3; --field: #fff;
-    --approve: #b83227; --deny: #5b6676; --warn: #9a5b00; color-scheme: light; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) { --bg: #1d2430; --card: #2a3342; --fg: #e8ecf1; --muted: #9aa6b5; --line: #4a5568; --field: #121821;
-      --approve: #c0392b; --deny: #4a5568; --warn: #f6c177; color-scheme: dark; }
-  }
-  :root[data-theme="dark"] { --bg: #1d2430; --card: #2a3342; --fg: #e8ecf1; --muted: #9aa6b5; --line: #4a5568; --field: #121821;
-    --approve: #c0392b; --deny: #4a5568; --warn: #f6c177; color-scheme: dark; }
+  :root { --warn: light-dark(#9a5b00, #f6c177); }
   * { box-sizing: border-box; }
-  html, body { margin: 0; background: var(--bg); color: var(--fg); }
+  html, body { margin: 0; background: var(--background); color: var(--foreground); }
   /* One column, as tall as the screen. On a phone the requests and their buttons sit at the bottom, where the thumb is;
      the title and this phone's key stay at the top. */
-  body { font: 17px/1.4 system-ui, sans-serif; min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
+  body { font: 17px/1.4 var(--app-font); min-height: 100dvh; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
     padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   h1 { font-size: 20px; margin: 0; }
-  #theme { min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--muted); font-size: 14px; }
+  #theme { min-height: 40px; margin: 0; padding: 0 12px; border: 1px solid var(--border); border-radius: 20px; background: var(--card); color: var(--muted-foreground); font-size: 14px; }
   section { flex: 1; display: flex; flex-direction: column; }
   .requests { margin-top: auto; }
-  .card { background: var(--card); border-radius: 12px; padding: 16px; margin: 12px 0; }
-  .muted { color: var(--muted); font-size: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 12px 0; }
+  .muted { color: var(--muted-foreground); font-size: 14px; }
   .reason { font-size: 18px; margin: 6px 0 10px; white-space: pre-wrap; word-break: break-word; }
   button { font: inherit; padding: 12px 18px; border: 0; border-radius: 10px; margin: 4px 6px 4px 0; cursor: pointer; }
-  button:focus-visible, input:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
   /* Approve and Deny: two wide buttons, side by side, tall enough for a thumb. */
   .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
   .choice button { min-height: 56px; margin: 0; font-weight: 600; }
-  .approve { background: var(--approve); color: #fff; }
-  .deny { background: var(--deny); color: #fff; }
-  .plain { background: transparent; color: var(--muted); text-decoration: underline; padding: 8px 0; align-self: flex-start; }
-  input { font: inherit; padding: 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); color: inherit; width: 9em; letter-spacing: 2px; }
-  #enroll { width: 100%; min-height: 52px; margin: 0; font-weight: 600; }
+  .approve { background: var(--destructive); color: var(--primary-foreground); }
+  .deny { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); }
+  .plain { background: transparent; color: var(--muted-foreground); text-decoration: underline; padding: 8px 0; align-self: flex-start; }
+  input { font: inherit; padding: 12px; border-radius: 8px; border: 1px solid var(--input); background: var(--background); color: inherit; width: 9em; letter-spacing: 2px; }
+  input::placeholder { color: var(--muted-foreground); }
+  #enroll { background: var(--primary); color: var(--primary-foreground); width: 100%; min-height: 52px; margin: 0; font-weight: 600; }
   #msg { min-height: 1.4em; color: var(--warn); }
   .window { color: var(--warn); }
-  #empty { margin: 12px 0; padding: 22px 16px; border: 1px dashed var(--line); border-radius: 12px; text-align: center; }
+  #empty { margin: 12px 0; padding: 22px 16px; border: 1px dashed var(--border); border-radius: 12px; text-align: center; }
   [hidden] { display: none !important; }
   @media (prefers-reduced-motion: no-preference) {
     .card { animation: rise .2s cubic-bezier(.2, .8, .2, 1); }
@@ -73,7 +67,7 @@
     <p class="muted">Ask for a setup code (<code>sudo rootgate enroll</code>), then enter it here within 5 minutes.</p>
     <p><label>Setup code<br><input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="123-456" maxlength="7"></label></p>
     <p><label>Name for this device<br><input id="label" value="phone" maxlength="40" style="width: 12em; letter-spacing: 0"></label></p>
-    <button id="enroll" class="approve">Set up</button>
+    <button id="enroll">Set up</button>
   </div>
 </section>
 

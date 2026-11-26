@@ -14,8 +14,8 @@ const PORT = Number(process.env.PORT || 844);
 const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC = path.join(__dirname, '..', 'public');
 
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const FILES = new Set(['index.html', 'app.js', 'sw.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png']);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2' };
+const FILES = new Set(['index.html', 'app.js', 'theme.js', 'kit-tokens.css', 'geist-latin.woff2', 'sw.js', 'manifest.json', 'icon.svg', 'icon-192.png', 'icon-512.png']);
 const API = { '/api/pending': 'pending', '/api/decide': 'decide', '/api/enroll': 'enroll' };
 
 const SECURITY_HEADERS = {
